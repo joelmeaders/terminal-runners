@@ -6,7 +6,7 @@ Tracking future work and improvements for the agent orchestration research.
 
 ### Documentation
 
-- [ ] **Evaluation Criteria** (`docs/evaluation.md`)
+- [x] **Evaluation Criteria** (`docs/evaluation.md`)
   - Define quality metrics for agent systems
   - Create benchmarks for each pattern
   - Add safety/performance evaluation criteria
