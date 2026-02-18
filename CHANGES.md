@@ -38,6 +38,19 @@ All notable changes to this agent orchestration research project.
 
 ---
 
+## [2026-02-18] Role Prompt Templates
+
+### Added
+- **skills/templates/role-prompts.md** - Comprehensive prompt templates for 6 core agent roles:
+  - Planner Agent: Goal decomposition
+  - Executor Agent: Task execution
+  - Critic Agent: Output evaluation
+  - Memory Manager: Storage/retrieval
+  - Guardrail Agent: Safety enforcement
+  - Coordinator Agent: Multi-agent orchestration
+
+---
+
 ## [2026-02-17] Repository Created
 
 ### Added

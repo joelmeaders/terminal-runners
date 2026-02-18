@@ -25,7 +25,7 @@ Tracking future work and improvements for the agent orchestration research.
   - Create reusable skill format
   - Define skill interface (input/output/schema)
 
-- [ ] **Role Prompt Templates**
+- [x] **Role Prompt Templates** (2026-02-18)
   - Planner prompt template
   - Executor prompt template
   - Critic prompt template
