@@ -25,7 +25,7 @@ This document defines the standard roles that agents can play in an orchestratio
 
 ---
 
-### 2. Executor
+### 2. Worker
 
 **Purpose**: Run tool calls and actions to accomplish tasks
 
@@ -129,8 +129,8 @@ Most agent systems combine multiple roles:
 
 | System Type | Roles Combined |
 |-------------|----------------|
-| Simple tool-use | Planner + Executor |
-| With validation | Planner + Executor + Critic |
+| Simple tool-use | Planner + Worker |
+| With validation | Planner + Worker + Critic |
 | Full system | All 6 roles |
 
 ---
