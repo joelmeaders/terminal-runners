@@ -46,3 +46,24 @@ The format is based on [Common Changelog](https://commonform.github.io/changelog
 ---
 
 *Previous entries from initial project setup*
+
+---
+
+## [2026-02-21] - Task: Update all skills to be specialized for software planning and development
+
+### Completed
+- Updated all 7 skills with software development context, tools, and configuration
+- Added software-specific capabilities, input/output examples, and configuration options
+
+### Skills Updated:
+- **coder** (v2.0.0) - Added code generation, review, refactoring, test writing capabilities
+- **worker** (v2.0.0) - Added build tasks, test execution, deployment tasks
+- **data** (v2.0.0) - Added database ops, API integration, cache management
+- **memory** (v2.0.0) - Added development context, session checkpoint/restore
+- **deployer** (v2.0.0) - Added CI/CD, IaC, container orchestration
+- **validator** (v2.0.0) - Added code quality, security scanning, safety enforcement
+- **orchestrator** (v2.0.0) - Added sprint planning, release coordination, build pipelines
+
+### Notes
+- All skills now include software development-specific tools and workflows
+- Ready for Task 3: Add subagent optimization patterns
