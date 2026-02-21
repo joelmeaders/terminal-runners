@@ -433,6 +433,17 @@ coder:
     requireInputValidation: true
     enforce最小权限: true
     secretDetection: true
+
+  # Subagent Configuration
+  subagents:
+    maxParallel: 4
+    defaultTimeout: 300  # seconds
+    delegation:
+      # When to delegate to subagents
+      frontendThreshold: 3  # components or more
+      backendThreshold: 3   # modules or more
+      testComplexity: "medium"  # low, medium, high
+      independentFiles: 2   # or more files can be parallelized
 ```
 
 ### Environment Variables
@@ -444,6 +455,7 @@ CODER_TEST_FRAMEWORK=jest
 CODER_COVERAGE_TARGET=80
 CODER_AUTO_FORMAT=true
 CODER_COMMIT_STYLE=conventional
+CODER_MAX_PARALLEL_SUBAGENTS=4
 ```
 
 ---
@@ -454,6 +466,8 @@ CODER_COMMIT_STYLE=conventional
 |-------|-------------|------------|
 | `idle` | Waiting for assignment | → `analyzing` on task receipt |
 | `analyzing` | Understanding requirements, analyzing context | → `generating` or `reviewing` |
+| `delegating` | Creating subtasks and delegating to subagents | → `coordinating` |
+| `coordinating` | Managing multiple subagent executions | → `reviewing` |
 | `generating` | Creating code files and tests | → `reviewing` |
 | `reviewing` | Self-reviewing generated code | → `completed` or `generating` |
 | `completed` | Finished successfully | → `idle` on acknowledgment |
@@ -471,6 +485,16 @@ CODER_COMMIT_STYLE=conventional
        │analyzing │
        └────┬─────┘
             │ requirements understood
+            ▼
+    ┌───────────────┐
+    │  delegating  │───────► use single agent
+    └───────┬───────┘
+            │ subtasks created
+            ▼
+    ┌───────────────┐
+    │coordinating   │
+    └───────┬───────┘
+            │ subagents complete
             ▼
     ┌───────────────┐
     │   generating │
@@ -585,6 +609,397 @@ Requirements:
 
 ---
 
+## Subagent Optimization
+
+This section covers patterns for effectively delegating code generation tasks to subagents and coordinating parallel execution for maximum efficiency.
+
+### 1. Subagent Delegation Patterns
+
+When working on complex code generation tasks, the coder should delegate subtasks to specialized subagents. This section provides patterns for:
+- **When to use subagents** for coding tasks
+- **How to break down tasks** into independent subtasks
+- **Examples** of subagent task assignment
+
+#### When to Use Subagents
+
+Use subagents for code generation when:
+
+| Scenario | Example | Delegate? |
+|----------|---------|-----------|
+| **Full-stack features** | User management with UI + API + DB | ✅ Yes |
+| **Large codebases** | 5+ modules needing updates | ✅ Yes |
+| **Independent components** | Multiple API endpoints | ✅ Yes |
+| **Test-heavy features** | Complex business logic with tests | ✅ Yes |
+| **Multi-language tasks** | Frontend (TS) + Backend (Python) | ✅ Yes |
+| **Simple single file** | One utility function | ❌ No |
+| **Quick fixes** | Bug fix in one file | ❌ No |
+| **Related tightly coupled code** | Refactoring interconnected modules | ❌ No |
+
+#### Task Decomposition Strategy
+
+Break down code tasks into subtasks using the **SPEC-DECOMP** method:
+
+```
+S - Separate concerns (frontend, backend, tests)
+P - Partition by module/component boundaries
+E - Extract independent features
+C - Create testable units
+D - Define clear interfaces between subtasks
+E - Estimate complexity per subtask
+C - Categorize by skill requirements
+O - Orchestrate execution order
+M - Map dependencies
+P - Parallelize where possible
+```
+
+#### Delegation Examples
+
+**Example 1: Full-Stack User Management**
+
+```json
+{
+  "task": "Implement user authentication feature",
+  "project": "e-commerce-platform",
+  "subtasks": [
+    {
+      "name": "frontend-auth",
+      "description": "Create React login/signup forms with validation",
+      "agentProfile": "coder",
+      "context": {
+        "files": ["src/App.tsx"],
+        "framework": "react",
+        "language": "typescript"
+      },
+      "output": "src/components/auth/*.tsx"
+    },
+    {
+      "name": "backend-auth-api",
+      "description": "Create Express auth endpoints (login, register, logout, refresh)",
+      "agentProfile": "coder",
+      "context": {
+        "files": ["src/index.ts"],
+        "framework": "express",
+        "language": "typescript"
+      },
+      "output": "src/api/auth/*.ts"
+    },
+    {
+      "name": "auth-models",
+      "description": "Create User model and JWT utility functions",
+      "agentProfile": "coder",
+      "context": {
+        "database": "postgresql",
+        "language": "typescript"
+      },
+      "output": "src/models/user.ts, src/utils/jwt.ts"
+    },
+    {
+      "name": "auth-tests",
+      "description": "Write unit and integration tests for auth",
+      "agentProfile": "coder",
+      "context": {
+        "framework": "jest",
+        "language": "typescript"
+      },
+      "output": "src/__tests__/auth/*.test.ts"
+    }
+  ]
+}
+```
+
+**Example 2: API Client Generation**
+
+```json
+{
+  "task": "Generate API client library",
+  "project": "data-service-client",
+  "subtasks": [
+    {
+      "name": "api-types",
+      "description": "Generate TypeScript types from OpenAPI spec",
+      "agentProfile": "coder",
+      "constraints": ["use strict typing", "exact types from spec"]
+    },
+    {
+      "name": "api-client-core",
+      "description": "Generate base HTTP client with retry logic",
+      "agentProfile": "coder",
+      "constraints": ["axios", "include interceptors"]
+    },
+    {
+      "name": "api-resources",
+      "description": "Generate resource methods (users, orders, products)",
+      "agentProfile": "coder",
+      "parallel": true
+    }
+  ]
+}
+```
+
+### 2. Parallel Subagent Execution
+
+For independent code files and modules, coordinate multiple subagents to work simultaneously. This dramatically reduces execution time for large codebases.
+
+#### When to Run in Parallel
+
+Execute subagents in parallel when:
+
+| Condition | Example | Parallel? |
+|-----------|---------|-----------|
+| **No shared dependencies** | User model and Product model | ✅ Yes |
+| **Independent interfaces** | Different API endpoints | ✅ Yes |
+| **Separate components** | Header and Footer components | ✅ Yes |
+| **Different files** | Multiple utility functions | ✅ Yes |
+| **Shared state** | Database schema with foreign keys | ❌ No |
+| **Sequential dependencies** | Migration before model | ❌ No |
+| **Shared configuration** | Central config file | ❌ No |
+| **Ordered initialization** | App entry point before routes | ❌ No |
+
+#### Parallel Execution Pattern
+
+```json
+{
+  "task": "Generate CRUD for multiple entities",
+  "execution": "parallel",
+  "subtasks": [
+    {
+      "name": "users-crud",
+      "description": "User model, routes, controller, tests",
+      "dependencies": [],
+      "parallelGroup": "crud-entities"
+    },
+    {
+      "name": "products-crud",
+      "description": "Product model, routes, controller, tests",
+      "dependencies": [],
+      "parallelGroup": "crud-entities"
+    },
+    {
+      "name": "orders-crud",
+      "description": "Order model, routes, controller, tests",
+      "dependencies": [],
+      "parallelGroup": "crud-entities"
+    }
+  ],
+  "after": [
+    {
+      "name": "integration-tests",
+      "description": "Test entity relationships",
+      "dependsOn": ["users-crud", "products-crud", "orders-crud"]
+    }
+  ]
+}
+```
+
+#### Coordination Strategy
+
+**Phase 1: Parallel Generation (max 4 concurrent)**
+```
+┌─────────────┐  ┌─────────────┐  ┌─────────────┐
+│  Subagent   │  │  Subagent   │  │  Subagent   │
+│  (Users)    │  │  (Products) │  │  (Orders)   │
+└─────────────┘  └─────────────┘  └─────────────┘
+```
+
+**Phase 2: Sequential Integration**
+```
+┌─────────────────────────────────────────────┐
+│           Integration Tests                │
+│     (Depends on all parallel tasks)         │
+└─────────────────────────────────────────────┘
+```
+
+#### Example: Database + API + Tests
+
+For a feature requiring database models, API endpoints, and tests, use parallel execution:
+
+```json
+{
+  "task": "Create product catalog feature",
+  "execution": "parallel",
+  "maxConcurrent": 3,
+  "subtasks": [
+    {
+      "name": "product-model",
+      "description": "Create Product database model with Prisma",
+      "framework": "prisma",
+      "output": "prisma/schema.prisma"
+    },
+    {
+      "name": "product-api",
+      "description": "Create Express routes and controller",
+      "output": "src/products/routes.ts",
+      "output": "src/products/controller.ts"
+    },
+    {
+      "name": "product-tests",
+      "description": "Write Jest unit tests for products",
+      "framework": "jest",
+      "output": "src/__tests__/products/*.test.ts"
+    }
+  ]
+}
+```
+
+#### Dependency Management
+
+For complex projects with dependencies, define execution order:
+
+```json
+{
+  "task": "E-commerce checkout flow",
+  "stages": [
+    {
+      "name": "foundation",
+      "parallel": true,
+      "subtasks": [
+        {"name": "user-model", "output": "src/models/User.ts"},
+        {"name": "product-model", "output": "src/models/Product.ts"},
+        {"name": "cart-model", "output": "src/models/Cart.ts"}
+      ]
+    },
+    {
+      "name": "services",
+      "parallel": true,
+      "subtasks": [
+        {"name": "order-service", "dependsOn": ["cart-model"], "output": "src/services/OrderService.ts"},
+        {"name": "payment-service", "output": "src/services/PaymentService.ts"},
+        {"name": "inventory-service", "dependsOn": ["product-model"], "output": "src/services/InventoryService.ts"}
+      ]
+    },
+    {
+      "name": "api",
+      "parallel": true,
+      "subtasks": [
+        {"name": "checkout-routes", "dependsOn": ["order-service", "payment-service"], "output": "src/routes/checkout.ts"},
+        {"name": "webhook-routes", "output": "src/routes/webhooks.ts"}
+      ]
+    },
+    {
+      "name": "e2e-tests",
+      "subtasks": [
+        {"name": "checkout-flow-test", "dependsOn": ["checkout-routes"], "output": "e2e/checkout.test.ts"}
+      ]
+    }
+  ]
+}
+```
+
+### 3. Subagent Communication Patterns
+
+#### Task Assignment Structure
+
+When delegating to subagents, provide clear, complete context:
+
+```json
+{
+  "agentProfile": "coder",
+  "task": "<specific task description>",
+  "context": {
+    "project": "project-name",
+    "language": "typescript",
+    "framework": "express",
+    "existingFiles": ["list of relevant files"],
+    "dependencies": ["shared dependencies"]
+  },
+  "constraints": [
+    "follow project style guide",
+    "include JSDoc comments",
+    "use async/await"
+  ],
+  "output": {
+    "files": ["expected file paths"],
+    "format": "complete"
+  },
+  "testing": {
+    "required": true,
+    "framework": "jest",
+    "coverageTarget": 80
+  }
+}
+```
+
+#### Result Aggregation
+
+Collect and validate results from subagents:
+
+```json
+{
+  "subtaskResults": [
+    {
+      "name": "user-model",
+      "status": "success",
+      "files": ["src/models/User.ts"],
+      "tests": ["__tests__/models/User.test.ts"]
+    },
+    {
+      "name": "product-model",
+      "status": "success",
+      "files": ["src/models/Product.ts"]
+    },
+    {
+      "name": "order-service",
+      "status": "failed",
+      "error": "Missing dependency: Cart model not generated",
+      "retry": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "retry",
+      "subtask": "order-service",
+      "reason": "Dependency not ready in first pass"
+    },
+    {
+      "type": "merge",
+      "subtasks": ["user-model", "product-model"],
+      "description": "Models generated successfully"
+    }
+  ]
+}
+```
+
+### 4. Optimization Best Practices
+
+#### Subagent Selection
+
+Choose the right agent profile for each subtask:
+
+| Task Type | Profile | Example |
+|-----------|---------|---------|
+| Code generation | `coder` | Create new components |
+| Security review | `guardrail` | Auth implementation |
+| Architecture design | `planner` | System design |
+| Testing | `coder` (test-focused) | Write test suites |
+| Documentation | `worker` | Generate API docs |
+
+#### Performance Tuning
+
+- **Limit concurrent subagents**: 2-4 max to avoid rate limits
+- **Set appropriate timeouts**: 300s for complex, 60s for simple
+- **Use incremental generation**: Generate, review, then expand
+- **Cache common patterns**: Reuse from memory for similar tasks
+
+#### Error Handling
+
+```json
+{
+  "subtask": "payment-service",
+  "error": {
+    "type": "dependency_missing",
+    "message": "Payment provider not initialized",
+    "file": "src/services/PaymentService.ts",
+    "line": 42
+  },
+  "resolution": {
+    "action": "regenerate",
+    "after": ["payment-provider-init"]
+  }
+}
+```
+
+---
+
 ## Integration Points
 
 ### With Other Skills
@@ -633,6 +1048,15 @@ Requirements:
 2. **Prioritize**: Focus on security, correctness, then style
 3. **Explain Why**: Don't just say "fix this", explain the reasoning
 4. **Suggest Alternatives**: Provide better approaches when possible
+
+### Subagent Optimization
+
+1. **Analyze Dependencies**: Map file/module relationships before delegation
+2. **Parallelize Independent Work**: Run concurrent subtasks simultaneously
+3. **Provide Complete Context**: Give subagents all necessary information
+4. **Handle Failures Gracefully**: Plan for retry and fallback strategies
+5. **Aggregate Results**: Collect outputs and verify integration
+6. **Optimize Communication**: Minimize round-trips between coordinator and subagents
 
 ---
 

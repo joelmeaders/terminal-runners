@@ -745,3 +745,349 @@ await github.setCommitStatus({
 ---
 
 *This skill was created by combining planner and coordinator skills to eliminate redundancy and specialize for software development workflows.*
+
+## Subagent Optimization
+
+The Orchestrator skill excels at breaking complex planning tasks into subtasks and delegating them to specialized subagents. This section documents the patterns for effective subagent optimization.
+
+### 1. Subagent Delegation Patterns
+
+The orchestrator breaks planning into distinct phases, each delegated to specialized subagents:
+
+#### Pattern: Research → Architecture → Estimation
+
+When given a complex goal, the orchestrator decomposes into three delegation phases:
+
+**Input - Delegation Task:**
+```json
+{
+  "goal": "Design and implement a microservices-based e-commerce platform",
+  "project": {
+    "name": "ecommerce-platform",
+    "type": "distributed-system",
+    "scale": "high"
+  },
+  "availableAgents": [
+    { "id": "researcher", "capabilities": ["investigation", "analysis", "tech-research"] },
+    { "id": "architect", "capabilities": ["system-design", "pattern-selection", " tradeoff-analysis"] },
+    { "id": "estimator", "capabilities": ["effort-estimation", "risk-assessment"] }
+  ]
+}
+```
+
+**Phase 1 - Research Delegation:**
+```json
+{
+  "type": "delegate",
+  "agent": "researcher",
+  "task": {
+    "taskId": "phase-1-research",
+    "subtask": "Research best practices for e-commerce microservices architecture",
+    "context": {
+      "researchAreas": [
+        "Domain-driven design patterns for e-commerce",
+        "Event-driven architecture patterns",
+        "Payment processing microservice patterns",
+        "Inventory management distributed systems"
+      ],
+      "outputFormat": "structured-report",
+      "sourcesToAnalyze": ["github/trending", "docs/aws-gcp-azure", "stackoverflow"]
+    },
+    "priority": "high"
+  },
+  "resultSchema": {
+    "findings": "array",
+    "recommendations": "array",
+    "risks": "array"
+  }
+}
+```
+
+**Phase 2 - Architecture Delegation:**
+```json
+{
+  "type": "delegate",
+  "agent": "architect",
+  "task": {
+    "taskId": "phase-2-architecture",
+    "subtask": "Design microservices architecture based on research findings",
+    "context": {
+      "systemRequirements": {
+        "users": "10M monthly active",
+        "orders": "100K daily",
+        "availability": "99.9%",
+        "p99Latency": "200ms"
+      },
+      "boundedContexts": ["catalog", "order", "payment", "inventory", "user", "shipping"],
+      "patternsToApply": ["event-sourcing", "cqrs", " saga"],
+      "techStack": {
+        "api": "GraphQL + REST",
+        "messaging": "Kafka",
+        "database": "PostgreSQL + Redis"
+      }
+    },
+    "priority": "high"
+  },
+  "resultSchema": {
+    "serviceDefinitions": "object",
+    "dataModels": "object",
+    "communicationContracts": "object"
+  }
+}
+```
+
+**Phase 3 - Estimation Delegation:**
+```json
+{
+  "type": "delegate",
+  "agent": "estimator",
+  "task": {
+    "taskId": "phase-3-estimation",
+    "subtask": "Estimate effort and timeline for the architecture",
+    "context": {
+      "architectureOutput": "${phase-2-architecture.result}",
+      "teamVelocity": {
+        "backend": 40,
+        "frontend": 30,
+        "devops": 20
+      },
+      "constraints": {
+        "budget": "6 months",
+        "maxTeamSize": 8
+      }
+    },
+    "priority": "medium"
+  },
+  "resultSchema": {
+    "taskBreakdown": "array",
+    "timelineWeeks": "number",
+    "resourceAllocation": "object"
+  }
+}
+```
+
+### 2. Parallel Subagent Execution
+
+Run research and architecture phases in parallel when they don't depend on each other:
+
+**Parallel Execution Input:**
+```json
+{
+  "goal": "Analyze competitor platforms and design authentication system",
+  "parallelTasks": [
+    {
+      "id": "task-1",
+      "agent": "researcher",
+      "subtask": "Research authentication patterns in top 5 e-commerce platforms",
+      "context": {
+        "platforms": ["shopify", "magento", "woocommerce", "bigcommerce", "salesforce"],
+        "focusAreas": ["oauth-flows", "mfa", "session-management", "sso"]
+      }
+    },
+    {
+      "id": "task-2",
+      "agent": "architect",
+      "subtask": "Design authentication architecture with multiple provider options",
+      "context": {
+        "requirements": {
+          "providers": ["google", "github", "email-password", "saml"],
+          "mfaRequired": true,
+          "sessionTimeout": 3600
+        },
+        "patterns": ["oauth2", "jwt", "refresh-tokens"]
+      }
+    }
+  ],
+  "coordination": {
+    "executeInParallel": true,
+    "waitForAll": true,
+    "mergeStrategy": "combine-insights"
+  }
+}
+```
+
+**Parallel Execution Result:**
+```json
+{
+  "execution": {
+    "status": "completed",
+    "parallelGroups": [
+      {
+        "groupId": "group-1",
+        "tasks": ["task-1", "task-2"],
+        "startedAt": "2024-03-04T09:00:00Z",
+        "completedAt": "2024-03-04T09:45:00Z",
+        "totalDurationMs": 2700000
+      }
+    ],
+    "results": {
+      "task-1": {
+        "status": "success",
+        "findings": {
+          "shopify": "OAuth2 with ShopifyQL",
+          "magento": "JWT-based authentication",
+          "commonPattern": "OAuth2 + refresh tokens"
+        }
+      },
+      "task-2": {
+        "status": "success",
+        "architecture": {
+          "primaryFlow": "OAuth2 with PKCE",
+          "tokenStrategy": "JWT + refresh",
+          "providers": ["google", "github", "email"]
+        }
+      }
+    }
+  },
+  "mergedInsights": {
+    "recommendedPattern": "OAuth2 with PKCE + JWT",
+    "rationale": "Matches industry standards from competitor analysis"
+  }
+}
+```
+
+### 3. Coordinating Multiple Subagents
+
+Effective coordination requires clear protocols, result aggregation, and conflict resolution:
+
+#### Multi-Agent Coordination Protocol
+```json
+{
+  "type": "coordinate",
+  "goal": "Implement full-stack feature with multiple specialized agents",
+  "agents": [
+    { "id": "backend-coder", "role": "API development", "capabilities": ["api", "database"] },
+    { "id": "frontend-coder", "role": "UI development", "capabilities": ["react", "typescript"] },
+    { "id": "tester", "role": "Quality assurance", "capabilities": ["unit", "integration"] }
+  ],
+  "coordination": {
+    "protocol": "sequential-dependencies",
+    "stages": [
+      {
+        "stage": 1,
+        "name": "Backend Implementation",
+        "agents": ["backend-coder"],
+        "outputs": {
+          "apiEndpoints": "OpenAPI spec",
+          "databaseSchema": "SQL migrations"
+        },
+        "dependsOn": []
+      },
+      {
+        "stage": 2,
+        "name": "Frontend Implementation",
+        "agents": ["frontend-coder"],
+        "outputs": {
+          "components": "React components",
+          "apiIntegration": "TypeScript client"
+        },
+        "dependsOn": ["backend-coder"]
+      },
+      {
+        "stage": 3,
+        "name": "Testing",
+        "agents": ["tester"],
+        "outputs": {
+          "unitTests": "Jest coverage report",
+          "integrationTests": "Playwright report"
+        },
+        "dependsOn": ["frontend-coder"]
+      }
+    ],
+    "mergeStrategy": {
+      "code": "auto-merge-with-conflict-resolution",
+      "tests": "additive-combination",
+      "docs": "unified-documentation"
+    },
+    "conflictResolution": {
+      "strategy": "architect-review",
+      "escalation": "orchestrator-decides"
+    }
+  }
+}
+```
+
+#### Result Aggregation Pattern
+```json
+{
+  "type": "aggregate",
+  "sources": [
+    {
+      "agentId": "backend-coder",
+      "output": {
+        "files": ["/src/api/users/routes.ts", "/src/db/migrations/001.sql"],
+        "apiSpec": "OpenAPI 3.0",
+        "tests": {"coverage": 85}
+      }
+    },
+    {
+      "agentId": "frontend-coder",
+      "output": {
+        "files": ["/src/components/UserList.tsx", "/src/hooks/useUsers.ts"],
+        "coverage": 78
+      }
+    }
+  ],
+  "aggregation": {
+    "code": {
+      "strategy": "merge-paths",
+      "combinedFiles": [
+        "/src/api/users/routes.ts",
+        "/src/components/UserList.tsx",
+        "/src/db/migrations/001.sql"
+      ]
+    },
+    "tests": {
+      "strategy": "combine-reports",
+      "totalCoverage": 81.5
+    },
+    "documentation": {
+      "strategy": "unified",
+      "sections": ["API Reference", "Component Library", "Database Schema"]
+    }
+  }
+}
+```
+
+#### Error Recovery with Subagents
+```json
+{
+  "type": "coordinate",
+  "goal": "Handle subagent failure and recovery",
+  "agents": ["agent-1", "agent-2", "agent-3"],
+  "errorHandling": {
+    "failurePolicy": "graceful-degradation",
+    "strategies": [
+      {
+        "onAgentFailure": "agent-2",
+        "action": "retry",
+        "maxAttempts": 2,
+        "fallback": {
+          "agent": "agent-3",
+          "contextFrom": "agent-2"
+        }
+      }
+    ],
+    "aggregatedResult": {
+      "partialSuccess": true,
+      "completedAgents": ["agent-1", "agent-3"],
+      "failedAgents": ["agent-2"],
+      "recommendation": "Retry agent-2 with simplified scope"
+    }
+  }
+}
+```
+
+### Best Practices for Subagent Optimization
+
+1. **Clear Agent Selection**: Match agent capabilities to task requirements
+2. **Minimal Context Transfer**: Only share necessary information between phases
+3. **Parallel When Possible**: Identify independent tasks for concurrent execution
+4. **Structured Results**: Define expected output schema for each subagent
+5. **Failure Handling**: Plan fallback strategies for each delegation
+6. **Result Validation**: Verify subagent outputs before proceeding
+7. **Efficient Merging**: Use additive or merge strategies based on output types
+
+---
+
+*Subagent optimization patterns enable orchestrators to scale complex planning across multiple specialized agents with minimal overhead.*

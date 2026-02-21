@@ -67,3 +67,27 @@ The format is based on [Common Changelog](https://commonform.github.io/changelog
 ### Notes
 - All skills now include software development-specific tools and workflows
 - Ready for Task 3: Add subagent optimization patterns
+
+---
+
+## [2026-02-21] - Task: Add subagent optimization patterns to development skills
+
+### Completed
+- Added subagent delegation and parallel execution patterns to development-focused skills
+- Created subagent optimization guidelines across codebase
+
+### Skills Updated:
+- **coder** - Added subagent delegation for code tasks, parallel execution for independent modules
+- **orchestrator** - Added research/architecture parallel execution, multi-agent coordination
+- **worker** - Added subagent delegation for subtasks, parallel execution patterns
+
+### Patterns Added:
+- Subagent delegation patterns for code development
+- Parallel subagent execution for independent files/modules
+- Multi-agent coordination protocols
+- Result aggregation patterns
+- Task distribution and chaining
+
+### Notes
+- All three main development skills now include comprehensive subagent optimization
+- Ready for verification - all tasks in .todo.md are complete

@@ -469,3 +469,449 @@ retryPolicy:
 7. **Use version control** - commit changes with meaningful messages
 8. **Run tests** - verify changes before reporting completion
 9. **Security first** - validate inputs, avoid command injection
+
+## Subagent Optimization
+
+The Worker skill can leverage subagent delegation patterns to handle complex subtasks that require multiple specialized agents. This section documents how workers can optimize task execution through delegation and parallel execution.
+
+### 1. Subagent Delegation Patterns
+
+Workers can delegate subtasks to specialized subagents when the parent task involves multiple distinct components:
+
+#### Pattern: Parallel Component Execution
+
+When a subtask involves multiple independent components, the worker spawns parallel subagents:
+
+**Delegation Input:**
+```json
+{
+  "type": "task",
+  "taskId": "parent-task-123",
+  "subtask": "Implement full CRUD API for inventory management system",
+  "context": {
+    "language": "python",
+    "framework": "fastapi",
+    "database": "postgresql",
+    "components": [
+      {
+        "name": "products",
+        "fields": ["id", "name", "price", "sku", "quantity"],
+        "endpoints": ["CRUD"]
+      },
+      {
+        "name": "categories",
+        "fields": ["id", "name", "parent_id"],
+        "endpoints": ["CRUD"]
+      },
+      {
+        "name": "suppliers",
+        "fields": ["id", "name", "contact", "email"],
+        "endpoints": ["CRUD"]
+      }
+    ]
+  },
+  "orchestrator": "orchestrator-agent-id",
+  "delegateSubtasks": true,
+  "maxParallelSubagents": 3
+}
+```
+
+**Subagent Spawn - Products API:**
+```json
+{
+  "type": "delegate",
+  "parentTaskId": "parent-task-123",
+  "subtaskId": "products-api",
+  "agentProfile": "coder",
+  "subtask": "Implement Products CRUD API",
+  "context": {
+    "model": "Product",
+    "fields": ["id", "name", "price", "sku", "quantity"],
+    "framework": "fastapi",
+    "includeTests": true,
+    "outputPath": "/src/api/products/"
+  },
+  "resultFormat": {
+    "filesCreated": "array",
+    "endpoints": "array",
+    "testResults": "object"
+  }
+}
+```
+
+**Subagent Spawn - Categories API:**
+```json
+{
+  "type": "delegate",
+  "parentTaskId": "parent-task-123",
+  "subtaskId": "categories-api",
+  "agentProfile": "coder",
+  "subtask": "Implement Categories CRUD API",
+  "context": {
+    "model": "Category",
+    "fields": ["id", "name", "parent_id"],
+    "framework": "fastapi",
+    "includeTests": true,
+    "outputPath": "/src/api/categories/"
+  },
+  "resultFormat": {
+    "filesCreated": "array",
+    "endpoints": "array",
+    "testResults": "object"
+  }
+}
+```
+
+**Subagent Spawn - Suppliers API:**
+```json
+{
+  "type": "delegate",
+  "parentTaskId": "parent-task-123",
+  "subtaskId": "suppliers-api",
+  "agentProfile": "coder",
+  "subtask": "Implement Suppliers CRUD API",
+  "context": {
+    "model": "Supplier",
+    "fields": ["id", "name", "contact", "email"],
+    "framework": "fastapi",
+    "includeTests": true,
+    "outputPath": "/src/api/suppliers/"
+  },
+  "resultFormat": {
+    "filesCreated": "array",
+    "endpoints": "array",
+    "testResults": "object"
+  }
+}
+```
+
+### 2. Parallel Execution Patterns
+
+Workers can run independent subtasks simultaneously to reduce overall execution time:
+
+#### Pattern: Split-Merge Execution
+
+**Parallel Execution Input:**
+```json
+{
+  "type": "task",
+  "taskId": "integration-test-task",
+  "subtask": "Run comprehensive integration tests across all API modules",
+  "context": {
+    "testFramework": "pytest",
+    "modules": ["users", "products", "orders", "payments"],
+    "runInParallel": true,
+    "parallelWorkers": 4,
+    "coverage": true
+  }
+}
+```
+
+**Parallel Execution Strategy:**
+```json
+{
+  "execution": {
+    "strategy": "parallel-split",
+    "splitBy": "module",
+    "subtasks": [
+      {
+        "id": "test-users",
+        "target": "/tests/integration/users/",
+        "priority": 1
+      },
+      {
+        "id": "test-products",
+        "target": "/tests/integration/products/",
+        "priority": 1
+      },
+      {
+        "id": "test-orders",
+        "target": "/tests/integration/orders/",
+        "priority": 1
+      },
+      {
+        "id": "test-payments",
+        "target": "/tests/integration/payments/",
+        "priority": 1
+      }
+    ],
+    "maxParallel": 4,
+    "timeoutPerSubtask": 120000
+  }
+}
+```
+
+**Execution Result:**
+```json
+{
+  "status": "success",
+  "execution": {
+    "startedAt": "2024-03-04T10:00:00Z",
+    "completedAt": "2024-03-04T10:05:30Z",
+    "totalDurationMs": 330000,
+    "parallel": true,
+    "subtaskResults": [
+      {
+        "id": "test-users",
+        "status": "completed",
+        "passed": 45,
+        "failed": 0,
+        "duration": "28s"
+      },
+      {
+        "id": "test-products",
+        "status": "completed",
+        "passed": 52,
+        "failed": 1,
+        "duration": "31s"
+      },
+      {
+        "id": "test-orders",
+        "status": "completed",
+        "passed": 38,
+        "failed": 0,
+        "duration": "22s"
+      },
+      {
+        "id": "test-payments",
+        "status": "completed",
+        "passed": 28,
+        "failed": 0,
+        "duration": "18s"
+      }
+    ]
+  },
+  "aggregated": {
+    "totalPassed": 163,
+    "totalFailed": 1,
+    "totalDuration": "33s",
+    "parallelSpeedup": "3.2x faster than sequential"
+  }
+}
+```
+
+### 3. Task Distribution and Result Aggregation
+
+Workers can distribute complex tasks across multiple subagents and aggregate results:
+
+#### Pattern: Map-Reduce Task Distribution
+
+**Distribution Input:**
+```json
+{
+  "type": "task",
+  "taskId": "code-analysis-task",
+  "subtask": "Analyze code quality across entire codebase",
+  "context": {
+    "analysisTypes": ["linting", "complexity", "security", "duplication"],
+    "directories": [
+      "/src/api/",
+      "/src/services/",
+      "/src/utils/",
+      "/src/models/"
+    ],
+    "distribution": "map-reduce"
+  }
+}
+```
+
+**Map Phase - Subagent Distribution:**
+```json
+{
+  "phase": "map",
+  "distribution": [
+    {
+      "subtaskId": "analyze-api-lint",
+      "agent": "validator",
+      "target": "/src/api/",
+      "analysis": "linting",
+      "tool": "eslint"
+    },
+    {
+      "subtaskId": "analyze-api-complex",
+      "agent": "validator",
+      "target": "/src/api/",
+      "analysis": "complexity",
+      "tool": "radon"
+    },
+    {
+      "subtaskId": "analyze-services-lint",
+      "agent": "validator",
+      "target": "/src/services/",
+      "analysis": "linting",
+      "tool": "eslint"
+    },
+    {
+      "subtaskId": "analyze-services-complex",
+      "agent": "validator",
+      "target": "/src/services/",
+      "analysis": "complexity",
+      "tool": "radon"
+    }
+  ]
+}
+```
+
+**Reduce Phase - Result Aggregation:**
+```json
+{
+  "phase": "reduce",
+  "aggregator": "worker",
+  "inputs": [
+    {
+      "subtaskId": "analyze-api-lint",
+      "issues": 12,
+      "severity": {"error": 2, "warning": 8, "info": 2}
+    },
+    {
+      "subtaskId": "analyze-api-complex",
+      "averageComplexity": 4.2,
+      "highComplexityFunctions": 5
+    },
+    {
+      "subtaskId": "analyze-services-lint",
+      "issues": 8,
+      "severity": {"error": 0, "warning": 6, "info": 2}
+    },
+    {
+      "subtaskId": "analyze-services-complex",
+      "averageComplexity": 6.1,
+      "highComplexityFunctions": 12
+    }
+  ],
+  "aggregatedResult": {
+    "totalIssues": 20,
+    "criticalErrors": 2,
+    "warnings": 14,
+    "infos": 4,
+    "averageComplexityAcrossCodebase": 5.15,
+    "highComplexityModules": [
+      "/src/services/payment_processor.py",
+      "/src/services/order_handler.py"
+    ],
+    "recommendations": [
+      "Refactor payment_processor.py - complexity too high",
+      "Fix 2 critical lint errors in api/routes.py"
+    ]
+  }
+}
+```
+
+### 4. Task Chaining Pattern
+
+Sequential dependency-based delegation where each subagent's output feeds into the next:
+
+**Chained Delegation Input:**
+```json
+{
+  "type": "task",
+  "taskId": "feature-pipeline",
+  "subtask": "Implement complete user notification feature",
+  "pipeline": [
+    {
+      "step": 1,
+      "name": "Create database schema",
+      "agent": "coder",
+      "outputSchema": {
+        "migrationFiles": "array",
+        "modelsCreated": "array"
+      }
+    },
+    {
+      "step": 2,
+      "name": "Implement notification service",
+      "agent": "coder",
+      "dependsOn": [1],
+      "inputFrom": {"step": 1, "field": "modelsCreated"},
+      "outputSchema": {
+        "serviceFiles": "array",
+        "apiEndpoints": "array"
+      }
+    },
+    {
+      "step": 3,
+      "name": "Create notification UI components",
+      "agent": "coder",
+      "dependsOn": [2],
+      "inputFrom": {"step": 2, "field": "apiEndpoints"},
+      "outputSchema": {
+        "components": "array"
+      }
+    },
+    {
+      "step": 4,
+      "name": "Write integration tests",
+      "agent": "tester",
+      "dependsOn": [2, 3],
+      "inputFrom": [{"step": 2, "field": "apiEndpoints"}, {"step": 3, "field": "components"}],
+      "outputSchema": {
+        "testResults": "object",
+        "coverage": "number"
+      }
+    }
+  ]
+}
+```
+
+**Chained Result:**
+```json
+{
+  "status": "success",
+  "pipeline": {
+    "completedSteps": 4,
+    "totalDuration": "4m 32s",
+    "stepResults": [
+      {
+        "step": 1,
+        "name": "Create database schema",
+        "duration": "45s",
+        "output": {
+          "migrationFiles": ["/db/migrations/20240304_notifications.sql"],
+          "modelsCreated": ["Notification", "NotificationPreference"]
+        }
+      },
+      {
+        "step": 2,
+        "name": "Implement notification service",
+        "duration": "1m 20s",
+        "output": {
+          "serviceFiles": ["/src/services/notification.py"],
+          "apiEndpoints": ["POST /notifications", "GET /notifications", "PATCH /notifications/{id}/read"]
+        }
+      },
+      {
+        "step": 3,
+        "name": "Create notification UI components",
+        "duration": "1m 15s",
+        "output": {
+          "components": ["NotificationBell", "NotificationList", "NotificationSettings"]
+        }
+      },
+      {
+        "step": 4,
+        "name": "Write integration tests",
+        "duration": "1m 12s",
+        "output": {
+          "testsPassed": 28,
+          "testsFailed": 0,
+          "coverage": 87.5
+        }
+      }
+    ]
+  }
+}
+```
+
+### Best Practices for Worker Subagent Optimization
+
+1. **Assess Task Complexity**: Only delegate when subtasks are substantial enough to warrant separate agents
+2. **Match Agent Profiles**: Select appropriate agent profiles (coder, tester, validator) for each subtask
+3. **Define Clear Interfaces**: Specify input/output schemas for all delegated subtasks
+4. **Handle Failures Gracefully**: Implement retry logic and fallback strategies for subagent failures
+5. **Aggregate Results Properly**: Combine outputs using appropriate strategies (merge, add, replace)
+6. **Monitor Resource Usage**: Limit parallel subagents to prevent resource exhaustion
+7. **Validate Intermediate Results**: Check outputs between pipeline stages before proceeding
+
+---
+
+*Subagent optimization enables workers to handle complex, multi-component tasks efficiently through strategic delegation and parallel execution.*
