@@ -159,7 +159,7 @@ This skill specializes in **software code development workflows** following indu
     "projectType": "web_application",
     "existingCode": {
       "files": ["src/index.ts", "src/config/db.ts"],
-      "summary": "Express app with database connection"
+      "summary": "app with database connection"
     },
     "gitBranch": "feature/user-api",
     "dependencies": {}
@@ -225,7 +225,7 @@ coder:
 
   # Test Framework Configuration
   testing:
-    framework: jest  # Customize: jest, pytest, vitest, go test, etc.
+    framework: jest  # Customize: custom test framework, etc.
     coverage:
       minimum: 80
     types:
@@ -249,7 +249,7 @@ coder:
   # Add your technology stack here:
   # frameworks:
   #   web: express, fastapi, django, rails, spring
-  #   testing: jest, pytest, rspec, junit
+  #   testing: <your-test-framework>
   #   database: postgresql, mongodb, redis
   #   container: docker, kubernetes
   #   cloud: aws, gcp, azure

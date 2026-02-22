@@ -84,13 +84,13 @@ validator:
 
   # Testing Configuration
   testing:
-    # Add: jest, pytest, go test, etc.
+    # Add: <your-test-framework>
 
   # Project-Specific Customization
   # Customize validation tools for your project:
   # staticAnalysis: eslint, pylint, rubocop
   # security: snyk, dependabot, trivy
-  # coverage: jest, pytest, go test
+  # coverage: <your-coverage-tool>
 ```
 
 ---

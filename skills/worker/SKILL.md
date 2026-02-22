@@ -70,7 +70,7 @@ worker:
 
   # Test Configuration
   testing:
-    # Add: jest, pytest, go test, etc.
+    # Add: <your-test-framework>
 
   # Deployment Configuration
   deployment:
@@ -79,7 +79,7 @@ worker:
   # Project-Specific Customization
   # Customize tools for your project:
   # build: make, npm, gradle
-  # test: jest, pytest, go test
+  # test: <your-test-framework>
   # deploy: docker, kubectl
 ```
 
