@@ -112,3 +112,4 @@ deployer:
 - [Worker Skill](../worker/SKILL.md) - Execute deployment tasks
 - [Coder Skill](../coder/SKILL.md) - Generate deployment configurations
 - [Validator Skill](../validator/SKILL.md) - Validate deployments
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis

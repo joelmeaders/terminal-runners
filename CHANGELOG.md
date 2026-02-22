@@ -6,6 +6,24 @@ The format is based on [Common Changelog](https://commonform.github.io/changelog
 
 ---
 
+## [2026-02-21] - Feature: Two New Agent Skills Added
+
+### Added
+- **Researcher Skill** - New skill for conducting deep research, analysis, and information synthesis
+  - Located at `skills/researcher/`
+  - Includes scripts for report generation, document analysis, and web search
+  - Provides research methodology references and report templates
+- **Planner Skill** - New skill for transforming objectives into detailed specifications and task plans
+  - Located at `skills/planner/`
+  - Includes templates and examples for task planning
+
+### Updated
+- README.md - Added Researcher and Planner to skills table
+- README.md - Updated directory structure to include researcher/
+- All existing SKILL.md files - Added cross-references to new Researcher skill
+
+---
+
 ## [2026-02-21] - Task: Analyze docs and skills, find similarities and combine them
 
 ### Completed

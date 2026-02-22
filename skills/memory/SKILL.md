@@ -99,3 +99,4 @@ memory:
 - [Orchestrator Skill](../orchestrator/SKILL.md) - Coordinates memory usage
 - [Coder Skill](../coder/SKILL.md) - Uses memory for code patterns
 - [Worker Skill](../worker/SKILL.md) - Uses memory for execution context
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis

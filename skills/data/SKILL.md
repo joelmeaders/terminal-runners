@@ -105,3 +105,4 @@ data:
 - [Coder Skill](../coder/SKILL.md) - Generate data models
 - [Worker Skill](../worker/SKILL.md) - Execute data operations
 - [Validator Skill](../validator/SKILL.md) - Validate data integrity
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis

@@ -99,5 +99,6 @@ worker:
 
 - [Orchestrator Skill](../orchestrator/SKILL.md) - Delegates tasks to worker
 - [Coder Skill](../coder/SKILL.md) - Generates code for worker
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis
 - [Validator Skill](../validator/SKILL.md) - Validates worker output
 - [Deployer Skill](../deployer/SKILL.md) - Worker deploys applications

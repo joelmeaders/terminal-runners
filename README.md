@@ -139,6 +139,8 @@ Choose your starting point below:
 | **Validator** | Quality assurance and security checks |
 | **Deployer** | Handles deployment and DevOps |
 | **Memory** | Manages context and long-term memory |
+| **Researcher** | Conducts deep research, analysis, and information synthesis |
+| **Planner** | Transforms objectives into detailed specifications and task plans |
 | **Data** | Handles data operations and processing |
 
 ---
@@ -153,6 +155,7 @@ terminal-runners/
 │   ├── worker/
 │   ├── validator/
 │   ├── deployer/
+│   ├── researcher/*
 │   ├── memory/
 │   └── data/
 ├── docs/                 # Documentation

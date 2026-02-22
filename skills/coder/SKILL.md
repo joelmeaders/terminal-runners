@@ -310,5 +310,6 @@ CODER_COMMIT_STYLE=conventional
 
 - [Worker Skill](../worker/SKILL.md) - Execute and test generated code
 - [Planner Skill](../planner/SKILL.md) - Break down features into tasks
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis
 - [Validator Skill](../validator/SKILL.md) - Quality assurance and review
 - [Deployer Skill](../deployer/SKILL.md) - Deploy applications

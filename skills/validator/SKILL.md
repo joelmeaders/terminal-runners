@@ -109,4 +109,5 @@ validator:
 
 - [Coder Skill](../coder/SKILL.md) - Generates code to validate
 - [Worker Skill](../worker/SKILL.md) - Executes validation
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis
 - [Deployer Skill](../deployer/SKILL.md) - Deploys with validation gates

@@ -107,4 +107,5 @@ orchestrator:
 - [Worker Skill](../worker/SKILL.md) - Executes subtasks
 - [Validator Skill](../validator/SKILL.md) - Validates outputs
 - [Coder Skill](../coder/SKILL.md) - Generates code
+- [Researcher Skill](../researcher/SKILL.md) - Research and analysis
 - [Deployer Skill](../deployer/SKILL.md) - Deploys applications
