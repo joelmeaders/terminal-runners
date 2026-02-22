@@ -91,3 +91,22 @@ The format is based on [Common Changelog](https://commonform.github.io/changelog
 ### Notes
 - All three main development skills now include comprehensive subagent optimization
 - Ready for verification - all tasks in .todo.md are complete
+
+---
+
+## [2026-02-21] - Terminal Runners Framework Updates
+
+### Completed
+- Generalized all 7 skills to broad best practices (removed tech-specific content)
+- Updated README with comprehensive 4-scenario usage guide (A, B, C, D)
+- Renamed framework to Terminal Runners across project files
+- Updated AgentZero project definition with description
+
+### Skills Refactored
+- coder, data, deployer, memory, orchestrator, validator, worker
+- Added Configuration sections for project-specific customization
+
+### Files Updated
+- README.md - Comprehensive usage guide
+- .a0proj/project.json - Terminal Runners title and description
+- skills/*/SKILL.md - Technology-agnostic best practices
